@@ -1,34 +1,48 @@
 
-pipeline {
+pipeline 
+{
     agent any
 
-    stages {
+    stages 
+    {
 
-        stage('Checkout') {
+        stage('Checkout') 
+        {
             steps {
                 echo 'Getting TaskFlow source code'
                 checkout scm
             }
         }
 
-        stage('Install Dependencies') {
+        stage('Install Dependencies') 
+        {
             steps {
                 echo 'Installing npm dependencies'
                 bat 'npm ci'
             }
         }
 
-        stage('Build') {
+        stage('Build') 
+        {
             steps {
                 echo 'Building React application'
                 bat 'npm run build'
             }
         }
 
-        stage('Archive Build') {
+        stage('Archive Build') 
+        {
             steps {
                 archiveArtifacts artifacts: 'dist/**',
                                  fingerprint: true
+            }
+        }
+        stage('Docker Build')
+        {
+            steps
+            {
+                echo 'Building Docker image'
+                bat 'docker build -t taskflow-app:latest .'
             }
         }
     }
