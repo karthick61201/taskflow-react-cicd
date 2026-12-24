@@ -1,7 +1,10 @@
 
 pipeline 
 {
-    agent any
+    agent
+    {
+        label 'windows'
+    }
 
     stages 
     {
@@ -35,6 +38,15 @@ pipeline
             steps {
                 archiveArtifacts artifacts: 'dist/**',
                                  fingerprint: true
+            }
+        }
+        stage('Verify Docker')
+        {
+            steps
+            {
+                bat 'where docker'
+                bat 'docker --version'
+                bat 'docker info'
             }
         }
         stage('Docker Build')
