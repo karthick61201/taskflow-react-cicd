@@ -71,35 +71,11 @@ pipeline
                 )])
                 {
                     powershell '''
-                    $psi = New-Object System.Diagnostics.ProcessStartInfo
-                    $psi.FileName = "docker"
-                    $psi.Arguments = "login -u $env:DOCKER_USER --password-stdin"
-                    $psi.RedirectStandardInput = $true
-                    $psi.RedirectStandardOutput = $true
-                    $psi.RedirectStandardError = $true
-                    $psi.UseShellExecute = $false
-
-                    $process = New-Object System.Diagnostics.Process
-                    $process.StartInfo = $psi
-
-                    $process.Start() | Out-Null
-                    $process.StandardInput.WriteLine($env:DOCKER_PASS)
-                    $process.StandardInput.Close()
-
-                    $output = $process.StandardOutput.ReadToEnd()
-                    $errorOutput = $process.StandardError.ReadToEnd()
-
-                    $process.WaitForExit()
-
-                    Write-Output $output
-
-                    if ($process.ExitCode -ne 0) 
-                    {
-                        Write-Error $errorOutput
-                        exit $process.ExitCode
-                  }
-            '''
-                 }
+                        Write-Output "Docker Hub username: $env:DOCKER_USER"
+                        Write-Output "PAT retrieved: $([bool]$env:DOCKER_PASS)"
+                        Write-Output "PAT length: $($env:DOCKER_PASS.Length)"
+                    '''
+                }
             }
         }
     }
