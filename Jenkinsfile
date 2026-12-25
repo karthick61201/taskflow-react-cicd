@@ -71,12 +71,13 @@ pipeline
                 )])
                 {
                     powershell '''
-                        $env:DOCKER_PASS | docker login -u $env:DOCKER_USER --password-stdin
+                        $token = $env:DOCKER_PASS.Trim()
+                        $bytes = [System.Text.Encoding]::UTF8.GetBytes($token)
 
-                        if ($LASTEXITCODE -ne 0)
-                        {
-                            exit $LASTEXITCODE 
-                        }
+                        Write-Output "Username: $env:DOCKER_USER"
+                        Write-Output "Token present: $($token.Length -gt 0)"
+                        Write-Output "Token has surrounding whitespace: $($token.Length -ne $env:DOCKER_PASS.Length)"
+                        Write-Output "UTF8 byte count: $($bytes.Length)"
                     '''
                 }
             }
