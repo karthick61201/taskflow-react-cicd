@@ -73,6 +73,10 @@ pipeline
                     powershell '''
                         $dockerPath = (Get-Command docker.exe).Source
 
+                        Write-Output "Docker executable: $dockerPath"
+                        Write-Output "Docker config environment: $env:DOCKER_CONFIG"
+                        Write-Output "Jenkins user: $env:USERNAME"
+
                         $psi = New-Object System.Diagnostics.ProcessStartInfo
                         $psi.FileName = $dockerPath
                         $psi.Arguments = "login --username $env:DOCKER_USER --password-stdin"
