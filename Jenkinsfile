@@ -71,9 +71,12 @@ pipeline
                 )])
                 {
                     powershell '''
-                        Write-Output "Docker Hub username: $env:DOCKER_USER"
-                        Write-Output "PAT retrieved: $([bool]$env:DOCKER_PASS)"
-                        Write-Output "PAT length: $($env:DOCKER_PASS.Length)"
+                        $env:DOCKER_PASS | docker login -u $env:DOCKER_USER --password-stdin
+
+                        if ($LASTEXITCODE -ne 0)
+                        {
+                            exit $LASTEXITCODE 
+                        }
                     '''
                 }
             }
