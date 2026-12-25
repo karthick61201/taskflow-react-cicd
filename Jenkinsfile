@@ -77,6 +77,8 @@ pipeline
                         Write-Output "Docker config environment: $env:DOCKER_CONFIG"
                         Write-Output "Jenkins user: $env:USERNAME"
 
+                        & $dockerPath context ls
+
                         $psi = New-Object System.Diagnostics.ProcessStartInfo
                         $psi.FileName = $dockerPath
                         $psi.Arguments = "login --username $env:DOCKER_USER --password-stdin"
