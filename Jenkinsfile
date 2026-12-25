@@ -71,13 +71,35 @@ pipeline
                 )])
                 {
                     powershell '''
-                        $token = $env:DOCKER_PASS.Trim()
-                        $bytes = [System.Text.Encoding]::UTF8.GetBytes($token)
+                        $dockerPath = (Get-Command docker.exe).Source
 
-                        Write-Output "Username: $env:DOCKER_USER"
-                        Write-Output "Token present: $($token.Length -gt 0)"
-                        Write-Output "Token has surrounding whitespace: $($token.Length -ne $env:DOCKER_PASS.Length)"
-                        Write-Output "UTF8 byte count: $($bytes.Length)"
+                        $psi = New-Object System.Diagnostics.ProcessStartInfo
+                        $psi.FileName = $dockerPath
+                        $psi.Arguments = "login --username $env:DOCKER_USER --password-stdin"
+                        $psi.UseShellExecute = $false
+                        $psi.RedirectStandardInput = $true
+                        $psi.RedirectStandardOutput = $true
+                        $psi.RedirectStandardError = $true
+
+                        $process = New-Object System.Diagnostics.Process
+                        $process.StartInfo = $psi
+                        $process.Start() | Out-Null
+
+                        $process.StandardInput.WriteLine($env:DOCKER_PASS.Trim())
+                        $process.StandardInput.Close()
+
+                            $stdoutTask = $process.StandardOutput.ReadToEndAsync()
+                            $stderrTask = $process.StandardError.ReadToEndAsync()
+
+                        $process.WaitForExit()
+
+                        Write-Output $stdoutTask.Result
+                        Write-Output $stderrTask.Result
+
+                        if ($process.ExitCode -ne 0) 
+                        {
+                            throw "Docker Hub login failed"
+                        }
                     '''
                 }
             }
