@@ -73,11 +73,18 @@ pipeline
                     powershell '''
                         $dockerPath = (Get-Command docker.exe).Source
 
+                        $env:DOCKER_HOST = "npipe:////./pipe/dockerDesktopLinuxEngine"
+
                         Write-Output "Docker executable: $dockerPath"
                         Write-Output "Docker config environment: $env:DOCKER_CONFIG"
                         Write-Output "Jenkins user: $env:USERNAME"
 
                         & $dockerPath context ls
+                        & $dockerPath info
+
+                        Write-Output "Docker host: $env:DOCKER_HOST"
+                        Write-Output "Docker config path: $env:USERPROFILE\.docker\config.json"
+                        Test-Path "$env:USERPROFILE\.docker\config.json"
 
                         $psi = New-Object System.Diagnostics.ProcessStartInfo
                         $psi.FileName = $dockerPath
@@ -91,11 +98,11 @@ pipeline
                         $process.StartInfo = $psi
                         $process.Start() | Out-Null
 
+                        $stdoutTask = $process.StandardOutput.ReadToEndAsync()
+                        $stderrTask = $process.StandardError.ReadToEndAsync()
+
                         $process.StandardInput.WriteLine($env:DOCKER_PASS.Trim())
                         $process.StandardInput.Close()
-
-                            $stdoutTask = $process.StandardOutput.ReadToEndAsync()
-                            $stderrTask = $process.StandardError.ReadToEndAsync()
 
                         $process.WaitForExit()
 
