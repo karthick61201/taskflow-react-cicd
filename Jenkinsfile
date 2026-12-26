@@ -68,11 +68,7 @@ pipeline
                 {
                     withEnv(['DOCKER_HOST=npipe:////./pipe/dockerDesktopLinuxEngine'])
                     {
-                        docker.withRegistry
-                        (
-                            'https://index.docker.io/v1/',
-                            'dockerhub-credentials'
-                        )
+                        docker.withRegistry('https://index.docker.io/v1/', 'dockerhub-credentials')
                         {
                             def appImage = docker.image('karthick61201/taskflow-app:latest')
                             appImage.push()
@@ -81,6 +77,6 @@ pipeline
                 }
             }
         }
-        
+
     }
 }
