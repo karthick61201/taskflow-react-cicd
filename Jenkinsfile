@@ -79,13 +79,6 @@ pipeline
                         $raw = $env:DOCKER_PASS
                         $trimmed = $raw.Trim()
 
-                        $bytes = [System.Text.Encoding]::UTF8.GetBytes($raw)
-
-                        $sha = [System.Security.Cryptography.SHA256]::Create()
-
-                        $hash = [BitConverter]::ToString($sha.ComputeHash($bytes)).Replace("-", "")
-
-                        Write-Output "Jenkins PAT SHA256: $hash"
 
                         Write-Output "Docker username: $env:DOCKER_USER"
                         Write-Output "Password retrieved: $([bool]$raw)"
@@ -111,6 +104,7 @@ pipeline
                         $psi.RedirectStandardOutput = $true
                         $psi.RedirectStandardError = $true
 
+
                         $process = New-Object System.Diagnostics.Process
                         $process.StartInfo = $psi
                         $process.Start() | Out-Null
@@ -119,7 +113,7 @@ pipeline
                         $stderrTask = $process.StandardError.ReadToEndAsync()
 
                         $secret = $env:DOCKER_PASS.Trim()
-                        $bytes = [System.Text.Encoding]::UTF8.GetBytes($secret + "`n")
+                        $bytes = [System.Text.Encoding]::UTF8.GetBytes($secret)
 
                         $process.StandardInput.BaseStream.Write($bytes, 0, $bytes.Length)
                         $process.StandardInput.BaseStream.Flush()
