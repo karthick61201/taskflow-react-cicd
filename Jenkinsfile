@@ -118,7 +118,11 @@ pipeline
                         $stdoutTask = $process.StandardOutput.ReadToEndAsync()
                         $stderrTask = $process.StandardError.ReadToEndAsync()
 
-                        $process.StandardInput.WriteLine($env:DOCKER_PASS.Trim())
+                        $secret = $env:DOCKER_PASS.Trim()
+                        $bytes = [System.Text.Encoding]::UTF8.GetBytes($secret + "`n")
+
+                        $process.StandardInput.BaseStream.Write($bytes, 0, $bytes.Length)
+                        $process.StandardInput.BaseStream.Flush()
                         $process.StandardInput.Close()
 
                         $process.WaitForExit()
