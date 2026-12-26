@@ -79,6 +79,14 @@ pipeline
                         $raw = $env:DOCKER_PASS
                         $trimmed = $raw.Trim()
 
+                        $bytes = [System.Text.Encoding]::UTF8.GetBytes($raw)
+
+                        $sha = [System.Security.Cryptography.SHA256]::Create()
+
+                        $hash = [BitConverter]::ToString($sha.ComputeHash($bytes)).Replace("-", "")
+
+                        Write-Output "Jenkins PAT SHA256: $hash"
+
                         Write-Output "Docker username: $env:DOCKER_USER"
                         Write-Output "Password retrieved: $([bool]$raw)"
                         Write-Output "Password length: $($raw.Length)"
