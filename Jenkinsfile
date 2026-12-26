@@ -56,81 +56,31 @@ pipeline
             steps
             {
                 echo 'Building Docker image'
-                bat 'docker build -t taskflow-app:latest .'
+                bat 'docker build -t karthick61201/taskflow-app:latest .'
             }
         }
 
-        stage('Docker Hub Login')
+        stage('Docker Hub Login & Push')
         {
             steps
             {
-                withCredentials([usernamePassword(
-                credentialsId: 'dockerhub-credentials',
-                usernameVariable: 'DOCKER_USER',
-                passwordVariable: 'DOCKER_PASS'
-                )])
+                script
                 {
-                    powershell '''
-                        $dockerPath = (Get-Command docker.exe).Source
-
-                        $env:DOCKER_HOST = "npipe:////./pipe/dockerDesktopLinuxEngine"
-
-                        # Temporary credential diagnostics
-                        $raw = $env:DOCKER_PASS
-                        $trimmed = $raw.Trim()
-
-
-                        Write-Output "Docker username: $env:DOCKER_USER"
-                        Write-Output "Password retrieved: $([bool]$raw)"
-                        Write-Output "Password length: $($raw.Length)"
-                        Write-Output "Leading/trailing whitespace: $($raw.Length -ne $trimmed.Length)"
-
-                        Write-Output "Docker executable: $dockerPath"
-                        Write-Output "Docker config environment: $env:DOCKER_CONFIG"
-                        Write-Output "Jenkins user: $env:USERNAME"
-
-                        & $dockerPath context ls
-                        & $dockerPath info
-
-                        Write-Output "Docker host: $env:DOCKER_HOST"
-                        Write-Output "Docker config path: $env:USERPROFILE/.docker/config.json"
-                        Test-Path "$env:USERPROFILE/.docker/config.json"
-
-                        $psi = New-Object System.Diagnostics.ProcessStartInfo
-                        $psi.FileName = $dockerPath
-                        $psi.Arguments = "login --username $env:DOCKER_USER --password-stdin"
-                        $psi.UseShellExecute = $false
-                        $psi.RedirectStandardInput = $true
-                        $psi.RedirectStandardOutput = $true
-                        $psi.RedirectStandardError = $true
-
-
-                        $process = New-Object System.Diagnostics.Process
-                        $process.StartInfo = $psi
-                        $process.Start() | Out-Null
-
-                        $stdoutTask = $process.StandardOutput.ReadToEndAsync()
-                        $stderrTask = $process.StandardError.ReadToEndAsync()
-
-                        $secret = $env:DOCKER_PASS.Trim()
-                        $bytes = [System.Text.Encoding]::UTF8.GetBytes($secret)
-
-                        $process.StandardInput.BaseStream.Write($bytes, 0, $bytes.Length)
-                        $process.StandardInput.BaseStream.Flush()
-                        $process.StandardInput.Close()
-
-                        $process.WaitForExit()
-
-                        Write-Output $stdoutTask.Result
-                        Write-Output $stderrTask.Result
-
-                        if ($process.ExitCode -ne 0) 
+                    withEnv(['DOCKER_HOST=npipe:////./pipe/dockerDesktopLinuxEngine'])
+                    {
+                        docker.withRegistry
+                        (
+                            'https://index.docker.io/v1/',
+                            'dockerhub-credentials'
+                        )
                         {
-                            throw "Docker Hub login failed"
+                            def appImage = docker.image('karthick61201/taskflow-app:latest')
+                            appImage.push()
                         }
-                    '''
+                    }
                 }
             }
         }
+        
     }
 }
