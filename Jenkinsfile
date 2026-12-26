@@ -75,6 +75,15 @@ pipeline
 
                         $env:DOCKER_HOST = "npipe:////./pipe/dockerDesktopLinuxEngine"
 
+                        # Temporary credential diagnostics
+                        $raw = $env:DOCKER_PASS
+                        $trimmed = $raw.Trim()
+
+                        Write-Output "Docker username: $env:DOCKER_USER"
+                        Write-Output "Password retrieved: $([bool]$raw)"
+                        Write-Output "Password length: $($raw.Length)"
+                        Write-Output "Leading/trailing whitespace: $($raw.Length -ne $trimmed.Length)"
+
                         Write-Output "Docker executable: $dockerPath"
                         Write-Output "Docker config environment: $env:DOCKER_CONFIG"
                         Write-Output "Jenkins user: $env:USERNAME"
@@ -83,8 +92,8 @@ pipeline
                         & $dockerPath info
 
                         Write-Output "Docker host: $env:DOCKER_HOST"
-                        Write-Output "Docker config path: $env:USERPROFILE\.docker\config.json"
-                        Test-Path "$env:USERPROFILE\.docker\config.json"
+                        Write-Output "Docker config path: $env:USERPROFILE/.docker/config.json"
+                        Test-Path "$env:USERPROFILE/.docker/config.json"
 
                         $psi = New-Object System.Diagnostics.ProcessStartInfo
                         $psi.FileName = $dockerPath
