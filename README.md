@@ -461,37 +461,7 @@ docker.withRegistry(
 
 The Jenkins pipeline subsequently authenticated and pushed the image successfully.
 
-### Issue 3: Docker image naming and tagging
-
-**Problem:** The locally built image initially used:
-
-```text
-taskflow-app:latest
-```
-
-**Solution:** Used the complete Docker Hub image name during the build:
-
-```bash
-docker build -t karthick61201/taskflow-app:latest .
-```
-
-This allowed the image to be pushed to the intended Docker Hub repository without a separate tagging operation.
-
-### Issue 4: Nginx default welcome page
-
-**Problem:** Running an image based only on the Nginx base image displayed the default Nginx welcome page.
-
-**Cause:** The React production build files were not copied into the Nginx document root.
-
-**Solution:** Added the following instruction to the Dockerfile:
-
-```dockerfile
-COPY dist/ /usr/share/nginx/html/
-```
-
-This copies the generated React application into Nginx's web directory.
-
-### Issue 5: Jenkins pipeline syntax error
+### Issue 3: Jenkins pipeline syntax error
 
 **Problem:** An incorrectly formatted Jenkinsfile caused a Groovy compilation error.
 
