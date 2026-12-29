@@ -2,6 +2,12 @@
 
 ![TaskFlow CI/CD Architecture](docs/10-taskflow-cicd-project-architecture.png)
 
+## Project Demo
+
+[![TaskFlow CI/CD Project Demo](docs/01-taskflow-dashboard.png)](https://youtu.be/By6w26Inrvk)
+
+🎥 [Watch the complete TaskFlow DevOps CI/CD demonstration](https://youtu.be/By6w26Inrvk)
+
 # TaskFlow – DevOps CI/CD Project
 
 A React-based task management application integrated with a Jenkins CI/CD pipeline, Docker, Docker Hub and AWS EC2.
