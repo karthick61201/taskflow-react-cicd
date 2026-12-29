@@ -1,4 +1,6 @@
+## Project Architecture
 
+![TaskFlow CI/CD Architecture](docs/10-taskflow-cicd-project-architecture.png)
 
 # TaskFlow – DevOps CI/CD Project
 
